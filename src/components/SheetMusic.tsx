@@ -91,6 +91,10 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
     countInDoneRef.current = false;
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
+      // One silent measure before the tune: beats 0-3 are the 1-4 count-in
+      // (no note events fire, so the cursor stays hidden), and the first note
+      // event lands on bar 1, beat 1 only after the count-in finishes.
+      extraMeasuresAtBeginning: 1,
       eventCallback: handleEvent,
       beatCallback: (beatNumber, _totalBeats, _totalTime) => {
         handleBeat(beatNumber);
