@@ -63,18 +63,25 @@ export default function Toolbar({
             {playing ? <Pause fontSize="large" /> : <PlayArrow fontSize="large" />}
           </IconButton>
 
-          <IconButton size="large" color="inherit" onClick={handleReload} aria-label="Reload music">
-            <Refresh
-              fontSize="large"
-              sx={{
-                animation: spinning ? 'spin 0.6s linear' : 'none',
-                '@keyframes spin': {
-                  from: { transform: 'rotate(0deg)' },
-                  to: { transform: 'rotate(360deg)' },
-                },
-              }}
-            />
-          </IconButton>
+          {settings.mode !== 'flashcard' && (
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={handleReload}
+              aria-label="Reload music"
+            >
+              <Refresh
+                fontSize="large"
+                sx={{
+                  animation: spinning ? 'spin 0.6s linear' : 'none',
+                  '@keyframes spin': {
+                    from: { transform: 'rotate(0deg)' },
+                    to: { transform: 'rotate(360deg)' },
+                  },
+                }}
+              />
+            </IconButton>
+          )}
 
           {settings.mode === 'sheet' && (
             <IconButton

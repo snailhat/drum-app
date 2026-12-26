@@ -54,12 +54,12 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
       <Card
         sx={{
           width: '100%',
-          maxWidth: 'min(100%, 420px)',
+          maxWidth: '100%',
           minHeight: 0,
           flex: 1,
           bgcolor: 'background.paper',
           borderRadius: 2,
-          p: 2,
+          p: 1,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -72,7 +72,7 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           sx={{
             width: '100%',
             flex: 1,
-            minHeight: '45vh',
+            minHeight: '75vh',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
