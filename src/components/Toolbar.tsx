@@ -54,46 +54,53 @@ export default function Toolbar({
   };
 
   return (
-    <Box className="no-print" sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', p: 1 }}>
-      <AppBar position="static" color="inherit" elevation={3} sx={{ borderRadius: 2, m: 1 }}>
+    <Box className="no-print" sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', p: 0 }}>
+      <AppBar
+        position="static"
+        color="inherit"
+        elevation={3}
+        sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1300 }}
+      >
         <MuiToolbar
-          sx={{ justifyContent: 'center', gap: 1, minHeight: 56, flexWrap: 'wrap', py: 0.5 }}
+          sx={{ justifyContent: 'space-between', gap: 1, minHeight: 56, flexWrap: 'wrap', py: 0.5 }}
         >
-          <IconButton size="large" color="inherit" onClick={togglePlay} aria-label="Play / pause">
-            {playing ? <Pause fontSize="large" /> : <PlayArrow fontSize="large" />}
-          </IconButton>
-
-          {settings.mode !== 'flashcard' && (
-            <IconButton
-              size="large"
-              color="inherit"
-              onClick={handleReload}
-              aria-label="Reload music"
-            >
-              <Refresh
-                fontSize="large"
-                sx={{
-                  animation: spinning ? 'spin 0.6s linear' : 'none',
-                  '@keyframes spin': {
-                    from: { transform: 'rotate(0deg)' },
-                    to: { transform: 'rotate(360deg)' },
-                  },
-                }}
-              />
+          {/* Play / pause + reload */}
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 0.5,
+              borderRadius: 999,
+              bgcolor: 'rgba(0, 0, 0, 0.06)',
+              p: 0.5,
+              alignItems: 'center',
+            }}
+          >
+            <IconButton size="large" color="inherit" onClick={togglePlay} aria-label="Play / pause">
+              {playing ? <Pause fontSize="large" /> : <PlayArrow fontSize="large" />}
             </IconButton>
-          )}
 
-          {settings.mode === 'sheet' && (
-            <IconButton
-              size="large"
-              color="inherit"
-              onClick={() => window.print()}
-              aria-label="Print sheet music"
-            >
-              <PrintIcon fontSize="large" />
-            </IconButton>
-          )}
+            {settings.mode !== 'flashcard' && (
+              <IconButton
+                size="large"
+                color="inherit"
+                onClick={handleReload}
+                aria-label="Reload music"
+              >
+                <Refresh
+                  fontSize="large"
+                  sx={{
+                    animation: spinning ? 'spin 0.6s linear' : 'none',
+                    '@keyframes spin': {
+                      from: { transform: 'rotate(0deg)' },
+                      to: { transform: 'rotate(360deg)' },
+                    },
+                  }}
+                />
+              </IconButton>
+            )}
+          </Box>
 
+          {/* Mode toggle */}
           <ToggleButtonGroup
             exclusive
             value={settings.mode}
@@ -141,22 +148,44 @@ export default function Toolbar({
             </ToggleButton>
           </ToggleButtonGroup>
 
-          <IconButton
-            size="large"
-            color="inherit"
-            onClick={(event) => setAnchorEl(event.currentTarget)}
-            aria-label="Open settings"
+          {/* Print + settings + about */}
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 0.5,
+              borderRadius: 999,
+              bgcolor: 'rgba(0, 0, 0, 0.06)',
+              p: 0.5,
+              alignItems: 'center',
+            }}
           >
-            <SettingsIcon fontSize="large" />
-          </IconButton>
-          <IconButton
-            size="large"
-            color="inherit"
-            onClick={(event) => setAboutAnchorEl(event.currentTarget)}
-            aria-label="About this app"
-          >
-            <InfoIcon fontSize="large" />
-          </IconButton>
+            {settings.mode === 'sheet' && (
+              <IconButton
+                size="large"
+                color="inherit"
+                onClick={() => window.print()}
+                aria-label="Print sheet music"
+              >
+                <PrintIcon fontSize="large" />
+              </IconButton>
+            )}
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={(event) => setAnchorEl(event.currentTarget)}
+              aria-label="Open settings"
+            >
+              <SettingsIcon fontSize="large" />
+            </IconButton>
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={(event) => setAboutAnchorEl(event.currentTarget)}
+              aria-label="About this app"
+            >
+              <InfoIcon fontSize="large" />
+            </IconButton>
+          </Box>
 
           <Popover
             open={Boolean(anchorEl)}

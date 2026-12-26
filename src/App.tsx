@@ -32,6 +32,7 @@ export default function App() {
           sx={{
             flexGrow: 1,
             p: 1,
+            pt: '80px', // clears the fixed toolbar above so content isn't hidden behind it
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',

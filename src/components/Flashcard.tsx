@@ -1,4 +1,4 @@
-import { Box, Button, Card, Typography } from '@mui/material';
+import { Box, Button, Card } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
 import { nextFlashcard } from '../composables/generateMusic';
@@ -49,6 +49,7 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
         width: '100%',
         height: '100%',
         m: 0,
+        pb: '80px', // clears the fixed Next button pinned to the bottom
       }}
     >
       <Card
@@ -59,11 +60,12 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           flex: 1,
           bgcolor: 'background.paper',
           borderRadius: 2,
-          p: 1,
+          p: 2, // consistent padding all around
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: 2,
         }}
       >
         <Box
@@ -72,27 +74,36 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           sx={{
             width: '100%',
             flex: 1,
-            minHeight: '75vh',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: 'background.paper',
-            borderRadius: 1,
           }}
         />
-        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 1 }}>
-          One random 4-semiquaver group — tap “Next” for another
-        </Typography>
       </Card>
-      <Button
-        variant="contained"
-        onClick={handleNext}
-        size="large"
-        fullWidth
-        sx={{ minWidth: 48, minHeight: 48 }}
+      {/* Pinned to the bottom so it's always reachable while the card scrolls.
+           No background on the wrapper — only the contained button carries colour,
+           so there's no white box behind it. */}
+      <Box
+        sx={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1300,
+          px: 2,
+          py: 1,
+        }}
       >
-        Next
-      </Button>
+        <Button
+          variant="contained"
+          onClick={handleNext}
+          size="large"
+          fullWidth
+          sx={{ minWidth: 48, minHeight: 48 }}
+        >
+          Next
+        </Button>
+      </Box>
     </Box>
   );
 }
