@@ -182,17 +182,18 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           display: 'none',
           pointerEvents: 'none',
           zIndex: 2,
-          fontSize: 48,
+          fontSize: 64,
           fontWeight: 'bold',
           color: 'primary.main',
           textAlign: 'center',
-          // Small background so the digits stay readable over the staves.
-          bgcolor: 'rgba(255, 255, 255, 0.85)',
+          // Square-ish background with rounded corners so the digits stay
+          // readable over the staves and noteheads.
+          bgcolor: 'rgba(255, 255, 255, 0.9)',
           backdropFilter: 'blur(4px)',
-          borderRadius: 999,
-          px: 3,
-          py: 1,
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+          borderRadius: 12,
+          px: 4,
+          py: 2,
+          boxShadow: '0 6px 16px rgba(0, 0, 0, 0.3)',
         }}
       />
     </Box>
