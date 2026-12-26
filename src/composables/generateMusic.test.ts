@@ -17,12 +17,15 @@ const barLines = (abc: string) =>
   abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
 
 describe('generateMusic', () => {
-  it('produces a valid ABC header with the requested BPM', () => {
+  it('produces a valid ABC header with no tempo marking', () => {
     const abc = generateMusic({ ...baseSettings, bpm: 72 });
 
     expect(abc).toContain('X:1');
-    expect(abc).toContain('Q:1/4=72');
+    expect(abc).toContain('L:1/16');
+    expect(abc).toContain('M:4/4');
     expect(abc).toContain('K:C clef=perc');
+    // BPM is playback-only; it no longer appears in the rendered notation.
+    expect(abc).not.toContain('Q:1/4=');
   });
 
   it('emits complete bars (four groups each, no partial bars)', () => {

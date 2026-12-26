@@ -87,16 +87,8 @@ function countInMeasure(): string {
   return ['z4', 'z4', 'z4', 'z4'].join(' ');
 }
 
-function abcHeader(bpm: number): string[] {
-  return [
-    'X:1',
-    'L:1/16',
-    'M:4/4',
-    `Q:1/4=${bpm}`,
-    'K:C clef=perc',
-    'V: hands, stem=up',
-    '%%stretchlast 1',
-  ];
+function abcHeader(): string[] {
+  return ['X:1', 'L:1/16', 'M:4/4', 'K:C clef=perc', 'V: hands, stem=up', '%%stretchlast 1'];
 }
 
 /**
@@ -105,7 +97,7 @@ function abcHeader(bpm: number): string[] {
  * complete 4/4 bars follow (four groups each).
  */
 export function generateMusic(settings: Settings): string {
-  const { bpm, bars, drumIds, sticking, countIn } = settings;
+  const { bars, drumIds, sticking, countIn } = settings;
   const barLines: string[] = [];
   if (countIn) {
     barLines.push(`| ${countInMeasure()} |`);
@@ -119,12 +111,12 @@ export function generateMusic(settings: Settings): string {
     barLines.push(`| ${g1} ${g2} ${g3} ${g4} |`);
   }
 
-  return [...abcHeader(bpm), ...barLines].join('\n');
+  return [...abcHeader(), ...barLines].join('\n');
 }
 
 /** Generate a single random 4-semiquaver group for flashcard mode. */
 export function generateFlashcard(settings: Settings): string {
-  const { bpm, drumIds, sticking } = settings;
+  const { drumIds, sticking } = settings;
   const group = buildGroup(drumIds, sticking);
-  return [...abcHeader(bpm), `| ${group} |`].join('\n');
+  return [...abcHeader(), `| ${group} |`].join('\n');
 }
