@@ -23,6 +23,8 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
   const timingRef = useRef<TimingCallbacks | null>(null);
   const startedRef = useRef(false);
   const playingRef = useRef(playing);
+  // False while the 1-4 count-in is running; the cursor only moves once it is done.
+  const countInDoneRef = useRef(false);
   const [visualObj, setVisualObj] = useState<TuneObjectArray | null>(null);
 
   // Keep the latest onEnd without re-creating the timing callbacks.
@@ -49,6 +51,8 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
         onEndRef.current?.();
         return undefined;
       }
+      // Don't move the cursor while the count-in is still showing.
+      if (!countInDoneRef.current) return undefined;
       const cursor = cursorRef.current;
       if (!cursor) return undefined;
       const noteEl = ev.elements?.[0]?.[0];
@@ -63,33 +67,33 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
       return undefined;
     };
 
-    // Count-in: show beats 1..4 over the first measure, then hide.
+    // Count-in: show beats 1..4 centered in the middle of the screen, then hide
+    // and let the cursor start moving.
     const handleBeat = (beatNumber: number) => {
       const countIn = countInRef.current;
       if (!countIn) return;
+      const container = containerRef.current?.getBoundingClientRect();
+      if (!container) return;
       if (beatNumber < COUNT_IN_BEATS) {
         countIn.textContent = String(beatNumber + 1);
         countIn.style.display = 'block';
+        countIn.style.left = `${container.width / 2}px`;
+        countIn.style.top = `${container.height / 2}px`;
+        countIn.style.transform = 'translate(-50%, -50%)';
       } else {
         countIn.style.display = 'none';
+        countInDoneRef.current = true;
       }
     };
 
     const tune = visualObj[0];
+    // Reset count-in state for a fresh tune (cursor only moves after count-in completes).
+    countInDoneRef.current = false;
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
       eventCallback: handleEvent,
-      beatCallback: (beatNumber, _totalBeats, _totalTime, position) => {
+      beatCallback: (beatNumber, _totalBeats, _totalTime) => {
         handleBeat(beatNumber);
-        // Position the count-in over the current position in the sheet.
-        const countIn = countInRef.current;
-        if (countIn && position) {
-          const container = containerRef.current?.getBoundingClientRect();
-          if (container) {
-            countIn.style.left = `${(position.left ?? 0) - container.left}px`;
-            countIn.style.top = `${(position.top ?? 0) - container.top}px`;
-          }
-        }
       },
     });
     timingRef.current = tc;
