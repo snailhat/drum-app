@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/treilly94/drum-app/compare/v1.4.0...v1.5.0) (2026-12-26)
+
+
+### Features
+
+* implement drum app playback marker with TimingCallbacks-driven visual marker ([#54](https://github.com/treilly94/drum-app/issues/54)) ([d817c4d](https://github.com/treilly94/drum-app/commit/d817c4d0faa70d1284deacba356a36c88332e54d))
+
 ## [1.4.0](https://github.com/treilly94/drum-app/compare/v1.3.0...v1.4.0) (2026-12-25)
 
 
