@@ -3,7 +3,7 @@ import type { NoteTimingEvent, TuneObjectArray } from 'abcjs';
 import { TimingCallbacks } from 'abcjs';
 import { useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
-import { generateMusic } from '../composables/generateMusic';
+import { COUNT_IN_BEATS, generateMusic } from '../composables/generateMusic';
 import type { Settings } from '../types';
 
 interface SheetMusicProps {
@@ -11,9 +11,6 @@ interface SheetMusicProps {
   playing: boolean;
   onEnd?: () => void;
 }
-
-/** Number of beats in the first measure (4/4). */
-const COUNT_IN_BEATS = 4;
 
 export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps) {
   const outputRef = useRef<HTMLDivElement>(null);
@@ -91,10 +88,11 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
     countInDoneRef.current = false;
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
-      // One silent measure before the tune: beats 0-3 are the 1-4 count-in
-      // (no note events fire, so the cursor stays hidden), and the first note
-      // event lands on bar 1, beat 1 only after the count-in finishes.
-      extraMeasuresAtBeginning: 1,
+      // The ABC now leads with a real count-in measure of rests (see generateMusic),
+      // so no injected silent measures are needed. abcjs still fires beatCallback for
+      // each of the count-in's four beats (to show the 1-4 numbers), while eventCallback
+      // fires for the rests — the cursor stays hidden until the count-in finishes.
+      extraMeasuresAtBeginning: 0,
       eventCallback: handleEvent,
       beatCallback: (beatNumber, _totalBeats, _totalTime) => {
         handleBeat(beatNumber);
