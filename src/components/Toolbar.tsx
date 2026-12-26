@@ -54,12 +54,12 @@ export default function Toolbar({
   };
 
   return (
-    <Box className="no-print" sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', p: 1 }}>
+    <Box className="no-print" sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', p: 0 }}>
       <AppBar
         position="static"
         color="inherit"
         elevation={3}
-        sx={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 1300, borderRadius: 2 }}
+        sx={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1300 }}
       >
         <MuiToolbar
           sx={{ justifyContent: 'space-between', gap: 1, minHeight: 56, flexWrap: 'wrap', py: 0.5 }}
