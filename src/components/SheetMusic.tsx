@@ -181,10 +181,18 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           left: 0,
           display: 'none',
           pointerEvents: 'none',
-          zIndex: 1,
+          zIndex: 2,
           fontSize: 48,
           fontWeight: 'bold',
           color: 'primary.main',
+          textAlign: 'center',
+          // Small background so the digits stay readable over the staves.
+          bgcolor: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(4px)',
+          borderRadius: 999,
+          px: 3,
+          py: 1,
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
         }}
       />
     </Box>
