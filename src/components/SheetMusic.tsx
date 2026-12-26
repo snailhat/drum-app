@@ -3,7 +3,7 @@ import type { NoteTimingEvent, TuneObjectArray } from 'abcjs';
 import { TimingCallbacks } from 'abcjs';
 import { useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
-import { COUNT_IN_BEATS, generateMusic } from '../composables/generateMusic';
+import { generateMusic } from '../composables/generateMusic';
 import type { Settings } from '../types';
 
 interface SheetMusicProps {
@@ -19,12 +19,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
   const timingRef = useRef<TimingCallbacks | null>(null);
   const startedRef = useRef(false);
   const playingRef = useRef(playing);
-  // False while the 1-4 count-in is running; the cursor only moves once it is done.
-  const countInDoneRef = useRef(false);
   const [visualObj, setVisualObj] = useState<TuneObjectArray | null>(null);
-  // True once the count-in bar has played; the cursor stays hidden until then.
-  // When count-in is off there's nothing to wait for.
-  countInDoneRef.current = !settings.countIn;
 
   // Keep the latest onEnd without re-creating the timing callbacks.
   const onEndRef = useRef(onEnd);
@@ -50,8 +45,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
         onEndRef.current?.();
         return undefined;
       }
-      // Don't move the cursor while the count-in bar is still playing.
-      if (!countInDoneRef.current) return undefined;
       const cursor = cursorRef.current;
       if (!cursor) return undefined;
       const noteEl = ev.elements?.[0]?.[0];
@@ -67,22 +60,13 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
     };
 
     const tune = visualObj[0];
-    // Reset count-in state for a fresh tune. When count-in is off there's no bar to
-    // wait for, so the cursor can move straight away.
-    countInDoneRef.current = !settings.countIn;
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
       // The ABC leads with an optional count-in measure of rests (see generateMusic);
-      // no injected silent measures are needed. abcjs fires beatCallback for each beat,
-      // including the count-in's four beats, so we can mark the count-in as done once
-      // they've passed. The cursor stays hidden until then.
+      // no injected silent measures are needed. abcjs fires an event for each rest,
+      // so the cursor moves through the count-in bar just like the rest of the tune.
       extraMeasuresAtBeginning: 0,
       eventCallback: handleEvent,
-      beatCallback: (beatNumber, _totalBeats, _totalTime) => {
-        if (beatNumber >= COUNT_IN_BEATS) {
-          countInDoneRef.current = true;
-        }
-      },
     });
     timingRef.current = tc;
 
@@ -96,7 +80,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
       timingRef.current = null;
       tc.stop();
     };
-  }, [visualObj, settings.bpm, settings.countIn]);
+  }, [visualObj, settings.bpm]);
 
   // Drive playback from the play/pause state.
   useEffect(() => {
