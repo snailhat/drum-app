@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/treilly94/drum-app/compare/v1.6.0...v1.7.0) (2026-12-26)
+
+
+### Features
+
+* **flashcard:** larger cards, no reset button in flashcard mode ([#66](https://github.com/treilly94/drum-app/issues/66)) ([e1a047e](https://github.com/treilly94/drum-app/commit/e1a047e6c597dea87847015e05e8788f289c9786))
+* **toolbar:** group buttons into play/pause+refresh and print+settings+about ([#68](https://github.com/treilly94/drum-app/issues/68)) ([8e1a981](https://github.com/treilly94/drum-app/commit/8e1a981a07f2351974a8c04f42af84d2d97d2499))
+
 ## [1.6.0](https://github.com/treilly94/drum-app/compare/v1.5.3...v1.6.0) (2026-12-26)
 
 
