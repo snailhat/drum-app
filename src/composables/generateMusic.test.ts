@@ -13,11 +13,11 @@ const baseSettings: Settings = {
 };
 
 describe('generateMusic', () => {
-  it('produces a valid ABC header without a tempo', () => {
+  it('produces a valid ABC header with the requested BPM', () => {
     const abc = generateMusic({ ...baseSettings, bpm: 72 });
 
     expect(abc).toContain('X:1');
-    expect(abc).not.toContain('Q:');
+    expect(abc).toContain('Q:1/4=72');
     expect(abc).toContain('K:C clef=perc');
   });
 

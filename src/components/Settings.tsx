@@ -35,6 +35,13 @@ export default function Settings({ settings, onChange }: SettingsProps) {
               slotProps={{ htmlInput: { min: 20, max: 300 } }}
               value={settings.bpm}
               onChange={(event) => {
+                // Don't clamp while typing — any single digit is below the min of 20,
+                // so clamping here destroys digit-by-digit entry (e.g. typing "120"
+                // snaps "1" to 20 on the first keystroke). Clamp on blur instead.
+                const value = Number(event.target.value);
+                update({ bpm: Number.isNaN(value) ? settings.bpm : value });
+              }}
+              onBlur={(event) => {
                 const value = Math.max(20, Math.min(300, Number(event.target.value) || 20));
                 update({ bpm: value });
               }}
