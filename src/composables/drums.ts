@@ -19,6 +19,6 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'sheet',
   drumIds: DEFAULT_DRUM_IDS,
   sticking: true,
-  cardSeconds: 3,
+  cardSeconds: 6,
   countIn: true,
 };
