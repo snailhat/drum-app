@@ -85,7 +85,9 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           One random 4-semiquaver group — tap “Next” for another
         </Typography>
       </Card>
-      {/* Pinned to the bottom so it's always reachable while the card scrolls */}
+      {/* Pinned to the bottom so it's always reachable while the card scrolls.
+           No background on the wrapper — only the contained button carries colour,
+           so there's no white box behind it. */}
       <Box
         sx={{
           position: 'fixed',
@@ -95,11 +97,10 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           zIndex: 1300,
           px: 2,
           py: 1,
-          bgcolor: 'background.paper',
         }}
       >
         <Button
-          variant="outlined"
+          variant="contained"
           onClick={handleNext}
           size="large"
           fullWidth
