@@ -182,7 +182,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           display: 'none',
           pointerEvents: 'none',
           zIndex: 2,
-          fontSize: 64,
+          fontSize: 128,
           fontWeight: 'bold',
           color: 'primary.main',
           textAlign: 'center',
@@ -191,8 +191,8 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           bgcolor: 'rgba(255, 255, 255, 0.9)',
           backdropFilter: 'blur(4px)',
           borderRadius: 12,
-          px: 4,
-          py: 2,
+          px: 8,
+          py: 4,
           boxShadow: '0 6px 16px rgba(0, 0, 0, 0.3)',
         }}
       />
