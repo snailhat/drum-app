@@ -7,6 +7,9 @@ import { DRUMS } from './drums';
  */
 export const PATTERNS = ['xxxx', 'zxxx', 'xzxx', 'xxzx', 'xxxz'];
 
+/** Beats in the count-in measure (4/4 time = four quarter-note beats). */
+export const COUNT_IN_BEATS = 4;
+
 /** Generate a flashcard that differs from the previous one (if provided). */
 export function nextFlashcard(settings: Settings, previous?: string): string {
   let flashcard = generateFlashcard(settings);
@@ -48,6 +51,19 @@ function buildGroup(drumIds: string[], sticking: boolean): string {
     .join('');
 }
 
+/**
+ * Build the count-in measure: one full 4/4 bar of quarter rests played before bar 1,
+ * so the count-in is part of the notation itself rather than an injected silent measure.
+ * When sticking is on, each rest carries its R/L hand annotation below it, matching the
+ * rest of the notation (right hand starts, alternates every beat).
+ */
+function countInMeasure(sticking: boolean): string {
+  // `L:1/16` => each `z4` is one quarter-note rest; four of them fill a 4/4 measure.
+  const rests = ['z4', 'z4', 'z4', 'z4'];
+  if (!sticking) return rests.join(' ');
+  return rests.map((rest, i) => `"_${STICKING[i % 2]}"${rest}`).join(' ');
+}
+
 function abcHeader(bpm: number): string[] {
   return [
     'X:1',
@@ -62,11 +78,15 @@ function abcHeader(bpm: number): string[] {
 
 /**
  * Generate a complete ABC source string for the given settings.
- * `bars` counts complete 4/4 bars; each bar is filled with four 4-semiquaver groups.
+ * When `countIn` is on, a count-in measure of rests leads, then `bars`
+ * complete 4/4 bars follow (four groups each).
  */
 export function generateMusic(settings: Settings): string {
-  const { bpm, bars, drumIds, sticking } = settings;
+  const { bpm, bars, drumIds, sticking, countIn } = settings;
   const barLines: string[] = [];
+  if (countIn) {
+    barLines.push(`| ${countInMeasure(sticking)} |`);
+  }
 
   for (let i = 0; i < bars; i++) {
     const g1 = buildGroup(drumIds, sticking);

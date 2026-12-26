@@ -12,14 +12,10 @@ interface SheetMusicProps {
   onEnd?: () => void;
 }
 
-/** Number of beats in the first measure (4/4). */
-const COUNT_IN_BEATS = 4;
-
 export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps) {
   const outputRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const countInRef = useRef<HTMLDivElement>(null);
   const timingRef = useRef<TimingCallbacks | null>(null);
   const startedRef = useRef(false);
   const playingRef = useRef(playing);
@@ -63,34 +59,14 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
       return undefined;
     };
 
-    // Count-in: show beats 1..4 over the first measure, then hide.
-    const handleBeat = (beatNumber: number) => {
-      const countIn = countInRef.current;
-      if (!countIn) return;
-      if (beatNumber < COUNT_IN_BEATS) {
-        countIn.textContent = String(beatNumber + 1);
-        countIn.style.display = 'block';
-      } else {
-        countIn.style.display = 'none';
-      }
-    };
-
     const tune = visualObj[0];
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
+      // The ABC leads with an optional count-in measure of rests (see generateMusic);
+      // no injected silent measures are needed. abcjs fires an event for each rest,
+      // so the cursor moves through the count-in bar just like the rest of the tune.
+      extraMeasuresAtBeginning: 0,
       eventCallback: handleEvent,
-      beatCallback: (beatNumber, _totalBeats, _totalTime, position) => {
-        handleBeat(beatNumber);
-        // Position the count-in over the current position in the sheet.
-        const countIn = countInRef.current;
-        if (countIn && position) {
-          const container = containerRef.current?.getBoundingClientRect();
-          if (container) {
-            countIn.style.left = `${(position.left ?? 0) - container.left}px`;
-            countIn.style.top = `${(position.top ?? 0) - container.top}px`;
-          }
-        }
-      },
     });
     timingRef.current = tc;
 
@@ -119,7 +95,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
         startedRef.current = false;
       }
       if (cursorRef.current) cursorRef.current.style.display = 'none';
-      if (countInRef.current) countInRef.current.style.display = 'none';
     }
   }, [playing]);
 
@@ -165,22 +140,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           display: 'none',
           pointerEvents: 'none',
           zIndex: 1,
-        }}
-      />
-      <Box
-        ref={countInRef}
-        aria-hidden
-        className="no-print"
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          display: 'none',
-          pointerEvents: 'none',
-          zIndex: 1,
-          fontSize: 48,
-          fontWeight: 'bold',
-          color: 'primary.main',
         }}
       />
     </Box>
