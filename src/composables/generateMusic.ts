@@ -33,14 +33,18 @@ function randomItem<T>(items: T[]): T {
 const STICKING = ['R', 'L'] as const;
 
 /**
- * Build one 4-semiquaver group. When `sticking` is true every *played* position
- * (a note, never a rest) carries an ABC annotation rendered below the stave
- * (`_` inside the quotes makes abcjs hang the annotation below the note):
- * - kick drum notes (`F`, played with the foot) are annotated `"_F"`
- * - other notes alternate `"_R"` / `"_L"`, starting on the right hand and
- *   advancing only on played notes — rests and kick drums don't change the hand.
- * Rests are plain `z` with no annotation. Positions are joined without spaces
- * so the four semiquavers stay beamed together.
+ * Build one 4-semiquaver group. When `sticking` is true the hand alternates
+ * across *every* position, starting on the right hand:
+ * - a note plays the current hand, annotated `"_R"` / `"_L"` (the `_` inside
+ *   the quotes makes abcjs hang the annotation below the stave), then the hand
+ *   advances;
+ * - a rest skips the hand that was going to play it — the hand advances, but
+ *   the rest stays a bare `z` with no annotation;
+ * - a kick drum note (`F`, played with the foot) is annotated `"_F"` and, like
+ *   a rest, skips the hand: the hand advances but no R/L annotation is added.
+ * So `xxxx` is `rlrl`, `xzxx` is `r-rl`, `zxxx` is `-lrl`, and `xxkx` is `rlfl`.
+ * Rests and kick drums are never annotated with a hand. Positions are joined
+ * without spaces so the four semiquavers stay beamed together.
  */
 function buildGroup(drumIds: string[], sticking: boolean): string {
   const drums = DRUMS.filter((drum) => drumIds.includes(drum.id));
@@ -53,8 +57,18 @@ function buildGroup(drumIds: string[], sticking: boolean): string {
   return group
     .split('')
     .map((ch) => {
-      if (ch === 'z') return 'z'; // rests are never annotated
-      if (ch === 'F') return `"_F"F`; // kick drum: foot, not a hand
+      if (ch === 'z') {
+        // A rest skips whatever hand was going to play it — the hand still
+        // advances, the rest just makes no sound.
+        hand += 1;
+        return 'z'; // rests are never annotated
+      }
+      if (ch === 'F') {
+        // Kick drum: played with the foot, so it takes no hand — but like a
+        // rest it skips the hand that was going to play, so the hand advances.
+        hand += 1;
+        return `"_F"F`;
+      }
       const annotation = `"_${STICKING[hand % 2]}"`;
       hand += 1;
       return `${annotation}${ch}`;

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Settings } from '../types';
+import { DRUMS } from './drums';
 import { generateFlashcard, generateMusic } from './generateMusic';
 
 const baseSettings: Settings = {
@@ -60,26 +61,96 @@ describe('generateMusic', () => {
     });
   });
 
-  it('sticking starts on the right hand and alternates across the played notes', () => {
-    const abc = generateMusic({ ...baseSettings, bars: 2 });
+  it('alternates the hand across every position; rests and kicks skip it', () => {
+    const abc = generateMusic({
+      ...baseSettings,
+      bars: 30,
+      drumIds: DRUMS.map((drum) => drum.id),
+    });
 
-    // Annotations are rendered as "_R" / "_L" (the _ inside the quotes makes
-    // abcjs hang them below the stave instead of above). Within each group they
-    // appear on notes only and advance R, L, R, L... starting on the right hand;
-    // each group starts afresh on the right hand. The count-in measure is all
-    // rests, so it contributes no annotations.
+    // The hand alternates R, L, R, L across every position of a group, starting
+    // on the right. A note plays the current hand ("_R" on even positions,
+    // "_L" on odd ones). A rest skips the hand and stays bare (`z`); a kick
+    // drum skips the hand too and is annotated "_F" (foot). Each position —
+    // note, rest or kick — consumes one step of the alternation, so e.g.
+    // `xzxx` is `r-rl` and `zxxx` is `-lrl`.
     expect(barLines(abc)[0]).not.toMatch(/"/);
+    const expectedAnnotation = (position: number) => `"_${position % 2 === 0 ? 'R' : 'L'}"`;
     barLines(abc)
       .slice(1)
       .forEach((bar) => {
         const groups = bar.slice(1, -1).trim().split(' '); // strip the surrounding '|'
         groups.forEach((group) => {
-          const annotations = group.match(/"_[RL]"/g) ?? [];
-          annotations.forEach((annotation, i) => {
-            expect(annotation).toBe(i % 2 === 0 ? '"_R"' : '"_L"');
+          let position = 0;
+          const tokens = group.match(/"_[RLF]"|z/g) ?? [];
+          tokens.forEach((token) => {
+            if (token !== '"_F"' && token !== 'z') {
+              expect(token).toBe(expectedAnnotation(position));
+            }
+            position += 1;
           });
+          expect(position).toBeLessThanOrEqual(4);
         });
       });
+  });
+
+  it('renders the documented sticking patterns exactly', () => {
+    // Force a specific pattern (first Math.random() call) and a single drum
+    // (subsequent calls), so the single flashcard group is deterministic.
+    const withPattern = (patternIndex: number, drumIds: string[]) => {
+      const random = vi.spyOn(Math, 'random');
+      random.mockReturnValueOnce(patternIndex / 5 + 0.05); // floor(v * 5) === patternIndex
+      random.mockReturnValue(0); // always the first selected drum
+      try {
+        return generateFlashcard({
+          ...baseSettings,
+          mode: 'flashcard',
+          drumIds,
+        });
+      } finally {
+        random.mockRestore();
+      }
+    };
+
+    // snare is 'c': xxxx -> rlrl
+    expect(withPattern(0, ['snare'])).toContain('| "_R"c"_L"c"_R"c"_L"c |');
+    // xzxx -> r-rl (the rest skips the left hand)
+    expect(withPattern(2, ['snare'])).toContain('| "_R"cz"_R"c"_L"c |');
+    // zxxx -> -lrl (the rest skips the right hand)
+    expect(withPattern(1, ['snare'])).toContain('| z"_L"c"_R"c"_L"c |');
+  });
+
+  it('treats kick drums like rests for the hand: they skip it and stay "_F"', () => {
+    const random = vi.spyOn(Math, 'random');
+    random.mockReturnValueOnce(0.45); // pattern 'xzxx'
+    random.mockReturnValue(0); // kick drum ('F') for every note
+    try {
+      const abc = generateFlashcard({
+        ...baseSettings,
+        mode: 'flashcard',
+        drumIds: ['kick'],
+      });
+      // xzxx on kick -> F z F F: kicks skip the hand, never become R/L
+      expect(abc).toContain('| "_F"Fz"_F"F"_F"F |');
+    } finally {
+      random.mockRestore();
+    }
+
+    // All-kick group: every kick is "_F", none alternate as hands
+    const random2 = vi.spyOn(Math, 'random');
+    random2.mockReturnValueOnce(0); // pattern 'xxxx'
+    random2.mockReturnValue(0); // kick drum
+    try {
+      const abc = generateFlashcard({
+        ...baseSettings,
+        mode: 'flashcard',
+        drumIds: ['kick'],
+      });
+      expect(abc).toContain('| "_F"F"_F"F"_F"F"_F"F |');
+      expect(abc).not.toMatch(/"_[RL]"/);
+    } finally {
+      random2.mockRestore();
+    }
   });
 
   it('keeps the four semiquavers of a group joined (no spaces inside a group)', () => {
@@ -135,15 +206,23 @@ describe('generateMusic', () => {
 });
 
 describe('generateFlashcard', () => {
-  it('sticks flashcards too, starting on the right hand', () => {
+  it('sticks flashcards too, alternating the hand across every position', () => {
     const abc = generateFlashcard({ ...baseSettings, mode: 'flashcard' });
 
-    const annotations = abc.match(/"_[RL]"/g) ?? [];
-    annotations.forEach((annotation, i) => {
-      expect(annotation).toBe(i % 2 === 0 ? '"_R"' : '"_L"');
+    // One group: four positions max. The hand alternates R, L, R, L across
+    // them; notes take the current hand, rests skip it (bare `z`) and kicks
+    // skip it ("_F"), so annotations need not strictly alternate when the
+    // group contains rests or kicks.
+    const group = abc.split('\n').pop() ?? '';
+    let position = 0;
+    const tokens = group.match(/"_[RLF]"|z/g) ?? [];
+    tokens.forEach((token) => {
+      if (token !== '"_F"' && token !== 'z') {
+        expect(token).toBe(`"_${position % 2 === 0 ? 'R' : 'L'}"`);
+      }
+      position += 1;
     });
-    // One group holds at most four notes, and rests are never annotated
-    expect(annotations.length).toBeLessThanOrEqual(4);
+    expect(position).toBeLessThanOrEqual(4);
     expect(abc).not.toMatch(/"z/);
   });
 });
