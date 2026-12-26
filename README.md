@@ -30,7 +30,7 @@ See `Makefile` for the full target list.
 ## Architecture
 
 - `src/App.tsx` — root shell: `ThemeProvider`, `CssBaseline`, `Toolbar`, and route-ish conditional render of `SheetMusic` vs `Flashcard`
-- `src/components/Toolbar.tsx` — play/pause toggle, beat display, reload button, settings popover
+- `src/components/Toolbar.tsx` — play/pause toggle, reload button, settings popover
 - `src/components/Settings.tsx` — Sheet-music mode: BPM + bars; flashcard mode: seconds per card; drum-kit toggle buttons; sticking switch
 - `src/components/SheetMusic.tsx` — renders ABC into the `#output` div via abcjs whenever settings change (deep watch via `useEffect`)
 - `src/components/Flashcard.tsx` — one random 4-semiquaver group at a time; "Next" draws a fresh random group

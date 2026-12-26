@@ -15,7 +15,6 @@ import {
   Popover,
   ToggleButton,
   ToggleButtonGroup,
-  Typography,
 } from '@mui/material';
 import { useState } from 'react';
 import type { Mode, Settings } from '../types';
@@ -27,7 +26,6 @@ interface ToolbarProps {
   setSettings: React.Dispatch<React.SetStateAction<Settings>>;
   playing: boolean;
   togglePlay: () => void;
-  beat: number;
   onReload: () => void;
 }
 
@@ -36,7 +34,6 @@ export default function Toolbar({
   setSettings,
   playing,
   togglePlay,
-  beat,
   onReload,
 }: ToolbarProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -65,20 +62,6 @@ export default function Toolbar({
           <IconButton size="large" color="inherit" onClick={togglePlay} aria-label="Play / pause">
             {playing ? <Pause fontSize="large" /> : <PlayArrow fontSize="large" />}
           </IconButton>
-
-          <Box sx={{ mx: 1, minWidth: 44, textAlign: 'center' }}>
-            <Typography
-              variant="body2"
-              component="span"
-              sx={{
-                fontFamily: 'monospace',
-                fontSize: 20,
-                fontWeight: 'bold',
-              }}
-            >
-              {beat}
-            </Typography>
-          </Box>
 
           <IconButton size="large" color="inherit" onClick={handleReload} aria-label="Reload music">
             <Refresh
