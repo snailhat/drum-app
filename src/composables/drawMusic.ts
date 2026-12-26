@@ -18,7 +18,7 @@ export function drawMusic(target: HTMLElement | string, abc: string): TuneObject
   return visualObjs;
 }
 
-/** Colour the "R"/"L" sticking annotations that abcjs renders above notes/rests. */
+/** Colour the "R"/"L" sticking annotations that abcjs renders below notes/rests. */
 function colorStickingAnnotations(el: HTMLElement): void {
   const texts = el.querySelectorAll<SVGTextElement>('text');
   texts.forEach((text) => {
