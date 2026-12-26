@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/treilly94/drum-app/compare/v1.7.0...v1.8.0) (2026-12-26)
+
+
+### Features
+
+* **cursor:** red playhead colour ([de5bdd6](https://github.com/treilly94/drum-app/commit/de5bdd63f0acb56ba2c84b855159934b24a88257))
+* **cursor:** red playhead, full bar height, smooth movement ([b0926f0](https://github.com/treilly94/drum-app/commit/b0926f00bdaaf167274e690b1f1b752fc3ffee76))
+
 ## [1.7.0](https://github.com/treilly94/drum-app/compare/v1.6.0...v1.7.0) (2026-12-26)
 
 
