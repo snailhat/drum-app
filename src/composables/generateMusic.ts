@@ -31,18 +31,21 @@ const STICKING = ['R', 'L'] as const;
 
 /**
  * Build one 4-semiquaver group. When `sticking` is true every position
- * (notes *and* rests) is prefixed with its ABC annotation ("R" or "L").
+ * (notes *and* rests) carries its ABC annotation ("R" or "L") rendered below
+ * the stave (`_` inside the quotes makes abcjs hang the annotation below the
+ * note/rest instead of above). Positions are joined without spaces so the four
+ * semiquavers stay beamed together.
  */
 function buildGroup(drumIds: string[], sticking: boolean): string {
   const drums = DRUMS.filter((drum) => drumIds.includes(drum.id));
-  if (drums.length === 0) return sticking ? '"R"z "L"z "R"z "L"z' : 'zzzz';
+  if (drums.length === 0) return sticking ? '"_R"z"_L"z"_R"z"_L"z' : 'zzzz';
   const pickNote = () => randomItem(drums).abc;
   const group = randomItem(PATTERNS).replace(/x/g, pickNote);
   if (!sticking) return group;
   return group
     .split('')
-    .map((ch, i) => `"${STICKING[i % 2]}"${ch}`)
-    .join(' ');
+    .map((ch, i) => `"_${STICKING[i % 2]}"${ch}`)
+    .join('');
 }
 
 function abcHeader(): string[] {
