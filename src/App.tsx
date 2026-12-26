@@ -41,9 +41,9 @@ export default function App() {
           }}
         >
           {settings.mode === 'sheet' ? (
-            <SheetMusic settings={settings} />
+            <SheetMusic settings={settings} playing={playing} onEnd={() => setPlaying(false)} />
           ) : (
-            <Flashcard settings={settings} />
+            <Flashcard settings={settings} playing={playing} />
           )}
         </Box>
       </div>
