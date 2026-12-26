@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/treilly94/drum-app/compare/v1.5.2...v1.5.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* allow typing BPM value in settings input ([#62](https://github.com/treilly94/drum-app/issues/62)) ([442af93](https://github.com/treilly94/drum-app/commit/442af933ed06b83d093379296880b23282d528fc))
+
 ## [1.5.2](https://github.com/treilly94/drum-app/compare/v1.5.1...v1.5.2) (2026-12-26)
 
 
