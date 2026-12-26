@@ -57,7 +57,7 @@ export default function Toolbar({
     <Box className="no-print" sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', p: 1 }}>
       <AppBar position="static" color="inherit" elevation={3} sx={{ borderRadius: 2, m: 1 }}>
         <MuiToolbar
-          sx={{ justifyContent: 'center', gap: 1, minHeight: 56, flexWrap: 'wrap', py: 0.5 }}
+          sx={{ justifyContent: 'space-between', gap: 1, minHeight: 56, flexWrap: 'wrap', py: 0.5 }}
         >
           {/* Play / pause + reload */}
           <Box
@@ -95,45 +95,7 @@ export default function Toolbar({
             )}
           </Box>
 
-          {/* Print + settings + about */}
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 0.5,
-              borderRadius: 999,
-              bgcolor: 'rgba(0, 0, 0, 0.06)',
-              p: 0.5,
-              alignItems: 'center',
-            }}
-          >
-            {settings.mode === 'sheet' && (
-              <IconButton
-                size="large"
-                color="inherit"
-                onClick={() => window.print()}
-                aria-label="Print sheet music"
-              >
-                <PrintIcon fontSize="large" />
-              </IconButton>
-            )}
-            <IconButton
-              size="large"
-              color="inherit"
-              onClick={(event) => setAnchorEl(event.currentTarget)}
-              aria-label="Open settings"
-            >
-              <SettingsIcon fontSize="large" />
-            </IconButton>
-            <IconButton
-              size="large"
-              color="inherit"
-              onClick={(event) => setAboutAnchorEl(event.currentTarget)}
-              aria-label="About this app"
-            >
-              <InfoIcon fontSize="large" />
-            </IconButton>
-          </Box>
-
+          {/* Mode toggle */}
           <ToggleButtonGroup
             exclusive
             value={settings.mode}
@@ -180,6 +142,45 @@ export default function Toolbar({
               Flashcards
             </ToggleButton>
           </ToggleButtonGroup>
+
+          {/* Print + settings + about */}
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 0.5,
+              borderRadius: 999,
+              bgcolor: 'rgba(0, 0, 0, 0.06)',
+              p: 0.5,
+              alignItems: 'center',
+            }}
+          >
+            {settings.mode === 'sheet' && (
+              <IconButton
+                size="large"
+                color="inherit"
+                onClick={() => window.print()}
+                aria-label="Print sheet music"
+              >
+                <PrintIcon fontSize="large" />
+              </IconButton>
+            )}
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={(event) => setAnchorEl(event.currentTarget)}
+              aria-label="Open settings"
+            >
+              <SettingsIcon fontSize="large" />
+            </IconButton>
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={(event) => setAboutAnchorEl(event.currentTarget)}
+              aria-label="About this app"
+            >
+              <InfoIcon fontSize="large" />
+            </IconButton>
+          </Box>
 
           <Popover
             open={Boolean(anchorEl)}
