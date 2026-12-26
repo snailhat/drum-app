@@ -26,7 +26,7 @@ Also available via the `Makefile` (`make dev`, `make build`, `make lint`, `make 
 ## Architecture — current state
 
 - **`src/App.tsx`** — Root shell. Renders `<Toolbar />` plus the conditional output area (SheetMusic vs Flashcard).
-- **`src/components/Toolbar.tsx`** — Holds reactive `settings` (bpm, bars, mode, selected drums). Controls: play/pause toggle, beat display (BPM in sheet mode, seconds in flashcard mode), reload button (hidden in flashcard mode), `<Settings>` popover (RadioGroup mode selector; mode-tied tempo inputs; drum-kit toggle buttons).
+- **`src/components/Toolbar.tsx`** — Holds reactive `settings` (bpm, bars, mode, selected drums). Controls: play/pause toggle, reload button (hidden in flashcard mode), `<Settings>` popover (RadioGroup mode selector; mode-tied tempo inputs; drum-kit toggle buttons).
 - **`src/components/Settings.tsx`** — Popover content: sheet mode shows BPM + bars inputs; flashcard mode shows seconds per card input; drum-kit toggle buttons (selected / not selected); sticking (R/L hand indicators) toggle.
 - **`src/composables/drums.ts`** — Drum definitions (5 drum types with their ABC note values) used by `generateMusic`.
 - **`src/composables/generateMusic.ts`** — The five rhythm patterns (`PATTERNS`, in ABC notation with `x` = note placeholder, `z` = rest) and the generator: header (`X:1`, `T:`, `L:1/16`, `M:4/4`, `Q:1/4=⟨bpm⟩`, `K:C clef=perc`), then `bars` complete 4/4 bars (four groups per bar). When the [sticking](??) setting is enabled (on by default), each of the four positions in every group is prefixed with an ABC annotation (`"R"` or `"L"`) indicating the hand used, starting on the right hand and alternating — rests are also annotated, so e.g. `xxzx` becomes `"R"x "L"x "R"z "L"x`.
