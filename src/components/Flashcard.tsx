@@ -49,6 +49,7 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
         width: '100%',
         height: '100%',
         m: 0,
+        pb: '80px', // clears the fixed Next button pinned to the bottom
       }}
     >
       <Card
@@ -84,15 +85,29 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           One random 4-semiquaver group — tap “Next” for another
         </Typography>
       </Card>
-      <Button
-        variant="contained"
-        onClick={handleNext}
-        size="large"
-        fullWidth
-        sx={{ minWidth: 48, minHeight: 48 }}
+      {/* Pinned to the bottom so it's always reachable while the card scrolls */}
+      <Box
+        sx={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1300,
+          px: 2,
+          py: 1,
+          bgcolor: 'background.paper',
+        }}
       >
-        Next
-      </Button>
+        <Button
+          variant="contained"
+          onClick={handleNext}
+          size="large"
+          fullWidth
+          sx={{ minWidth: 48, minHeight: 48 }}
+        >
+          Next
+        </Button>
+      </Box>
     </Box>
   );
 }
