@@ -29,39 +29,48 @@ function randomItem<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-/** Alternating hand sticking for the four positions of a group, starting on the right. */
+/** Alternating hand sticking for the played positions of a group, starting on the right. */
 const STICKING = ['R', 'L'] as const;
 
 /**
- * Build one 4-semiquaver group. When `sticking` is true every position
- * (notes *and* rests) carries its ABC annotation ("R" or "L") rendered below
- * the stave (`_` inside the quotes makes abcjs hang the annotation below the
- * note/rest instead of above). Positions are joined without spaces so the four
- * semiquavers stay beamed together.
+ * Build one 4-semiquaver group. When `sticking` is true every *played* position
+ * (a note, never a rest) carries an ABC annotation rendered below the stave
+ * (`_` inside the quotes makes abcjs hang the annotation below the note):
+ * - kick drum notes (`F`, played with the foot) are annotated `"_F"`
+ * - other notes alternate `"_R"` / `"_L"`, starting on the right hand and
+ *   advancing only on played notes — rests and kick drums don't change the hand.
+ * Rests are plain `z` with no annotation. Positions are joined without spaces
+ * so the four semiquavers stay beamed together.
  */
 function buildGroup(drumIds: string[], sticking: boolean): string {
   const drums = DRUMS.filter((drum) => drumIds.includes(drum.id));
-  if (drums.length === 0) return sticking ? '"_R"z"_L"z"_R"z"_L"z' : 'zzzz';
+  if (drums.length === 0) return 'zzzz';
   const pickNote = () => randomItem(drums).abc;
   const group = randomItem(PATTERNS).replace(/x/g, pickNote);
   if (!sticking) return group;
+
+  let hand = 0;
   return group
     .split('')
-    .map((ch, i) => `"_${STICKING[i % 2]}"${ch}`)
+    .map((ch) => {
+      if (ch === 'z') return 'z'; // rests are never annotated
+      if (ch === 'F') return `"_F"F`; // kick drum: foot, not a hand
+      const annotation = `"_${STICKING[hand % 2]}"`;
+      hand += 1;
+      return `${annotation}${ch}`;
+    })
     .join('');
 }
 
 /**
  * Build the count-in measure: one full 4/4 bar of quarter rests played before bar 1,
  * so the count-in is part of the notation itself rather than an injected silent measure.
- * When sticking is on, each rest carries its R/L hand annotation below it, matching the
- * rest of the notation (right hand starts, alternates every beat).
+ * The count-in is all rests, so it carries no sticking annotations — rests are never
+ * annotated, for hands or feet.
  */
-function countInMeasure(sticking: boolean): string {
+function countInMeasure(): string {
   // `L:1/16` => each `z4` is one quarter-note rest; four of them fill a 4/4 measure.
-  const rests = ['z4', 'z4', 'z4', 'z4'];
-  if (!sticking) return rests.join(' ');
-  return rests.map((rest, i) => `"_${STICKING[i % 2]}"${rest}`).join(' ');
+  return ['z4', 'z4', 'z4', 'z4'].join(' ');
 }
 
 function abcHeader(bpm: number): string[] {
@@ -85,7 +94,7 @@ export function generateMusic(settings: Settings): string {
   const { bpm, bars, drumIds, sticking, countIn } = settings;
   const barLines: string[] = [];
   if (countIn) {
-    barLines.push(`| ${countInMeasure(sticking)} |`);
+    barLines.push(`| ${countInMeasure()} |`);
   }
 
   for (let i = 0; i < bars; i++) {

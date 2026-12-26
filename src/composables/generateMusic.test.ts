@@ -12,6 +12,9 @@ const baseSettings: Settings = {
   countIn: true,
 };
 
+const barLines = (abc: string) =>
+  abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+
 describe('generateMusic', () => {
   it('produces a valid ABC header with the requested BPM', () => {
     const abc = generateMusic({ ...baseSettings, bpm: 72 });
@@ -25,7 +28,7 @@ describe('generateMusic', () => {
     const abc = generateMusic({ ...baseSettings, bars: 3 });
 
     // One leading count-in measure plus three complete music bars => four bar lines
-    const bars = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+    const bars = barLines(abc);
     expect(bars).toHaveLength(4);
     expect(bars.slice(1)).toHaveLength(3);
   });
@@ -34,81 +37,100 @@ describe('generateMusic', () => {
     const abc = generateMusic({ ...baseSettings, bars: 5, drumIds: ['kick'] });
 
     // Kick maps to abc note 'F'; extract just the bar lines (skip the count-in measure)
-    const bars = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+    const bars = barLines(abc);
     const rawNotes = bars.slice(1).join(' ').replace(/[|\s]/g, '');
     const notes = rawNotes.replace(/"/g, '').replace(/_/g, '').replace(/[RL]/g, '');
     expect(notes).toMatch(/^[Fz]+$/);
     // At least one 'z' (rest) should appear somewhere
     expect(notes).toMatch(/z/);
-    // Sticking annotations ("R" / "L") appear below every position
-    expect(rawNotes).toMatch(/R|L/);
+    // Kick drum notes are annotated with "_F" (foot), never with R/L hand sticking
+    expect(rawNotes).toMatch(/"_F"/);
+    expect(rawNotes).not.toMatch(/"_[RL]"/);
   });
 
-  it('sticking starts on the right hand and alternates across every position', () => {
-    const abc = generateMusic({ ...baseSettings });
+  it('annotates only notes, never rests', () => {
+    const abc = generateMusic({ ...baseSettings, bars: 3 });
+
+    // Positions inside a group are joined without spaces, so an annotated note
+    // looks like `"_R"c` while a rest is a bare `z`. A quoted character is thus
+    // never immediately followed by a rest.
+    const bars = barLines(abc).slice(1);
+    bars.forEach((bar) => {
+      expect(bar).not.toMatch(/"z/);
+    });
+  });
+
+  it('sticking starts on the right hand and alternates across the played notes', () => {
+    const abc = generateMusic({ ...baseSettings, bars: 2 });
 
     // Annotations are rendered as "_R" / "_L" (the _ inside the quotes makes
-    // abcjs hang them below the stave instead of above).
-    const annotations = abc.match(/"_[RL]"/g) ?? [];
-    // 4 count-in beats + 1 bar x 4 groups x 4 positions, rests included
-    expect(annotations).toHaveLength(20);
-    annotations.forEach((annotation, i) => {
-      expect(annotation).toBe(i % 2 === 0 ? '"_R"' : '"_L"');
-    });
+    // abcjs hang them below the stave instead of above). Within each group they
+    // appear on notes only and advance R, L, R, L... starting on the right hand;
+    // each group starts afresh on the right hand. The count-in measure is all
+    // rests, so it contributes no annotations.
+    expect(barLines(abc)[0]).not.toMatch(/"/);
+    barLines(abc)
+      .slice(1)
+      .forEach((bar) => {
+        const groups = bar.slice(1, -1).trim().split(' '); // strip the surrounding '|'
+        groups.forEach((group) => {
+          const annotations = group.match(/"_[RL]"/g) ?? [];
+          annotations.forEach((annotation, i) => {
+            expect(annotation).toBe(i % 2 === 0 ? '"_R"' : '"_L"');
+          });
+        });
+      });
   });
 
   it('keeps the four semiquavers of a group joined (no spaces inside a group)', () => {
     const abc = generateMusic({ ...baseSettings });
 
-    const bars = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+    const bars = barLines(abc);
     expect(bars).toHaveLength(2); // count-in measure + one music bar
     // The music bar is: | group1 group2 group3 group4 |
     const parts = bars[1].split(' ');
     expect(parts).toHaveLength(6); // '|', four groups, '|'
     parts.slice(1, -1).forEach((group) => {
-      // Group like "_R"c"_L"c"_R"c"_L"z - four annotated positions, no spaces
-      // between them so abcjs beams the semiquavers together.
       expect(group).not.toContain(' ');
-      expect(group.match(/"_[RL]"/g)).toHaveLength(4);
+      // A group holds at most four annotated positions (fewer when it has rests)
+      expect((group.match(/"_[RL]"/g) ?? []).length).toBeLessThanOrEqual(4);
     });
   });
 
   it('omits sticking annotations when the setting is off', () => {
     const abc = generateMusic({ ...baseSettings, sticking: false });
 
-    expect(abc).not.toMatch(/"_[RL]"/);
-    const bars = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+    expect(abc).not.toMatch(/"/);
+    const bars = barLines(abc);
     expect(bars[0]).not.toContain('"');
   });
 
   it('leads with a count-in measure of rests before the music bars', () => {
     const abc = generateMusic({ ...baseSettings, bars: 2 });
-    const lines = abc.split('\n');
-    const barLines = lines.filter((line) => line.startsWith('|') && line.endsWith('|'));
+    const bars = barLines(abc);
 
     // Count-in measure + two music bars
-    expect(barLines).toHaveLength(3);
-    expect(barLines.slice(1)).toHaveLength(2);
+    expect(bars).toHaveLength(3);
+    expect(bars.slice(1)).toHaveLength(2);
 
-    // The count-in measure holds only rests (no drum notes), with sticking annotations
-    expect(barLines[0]).toMatch(/"_R"z4/);
-    expect(barLines[0]).toMatch(/"_L"z4/);
-    expect(barLines[0]).not.toMatch(/[FcdeA]/);
+    // The count-in measure holds only rests (no drum notes), bare with no
+    // sticking annotations since rests are never annotated.
+    expect(bars[0]).toBe('| z4 z4 z4 z4 |');
+    expect(bars[0]).not.toMatch(/[FcdeA]/);
 
     // Without sticking, the count-in measure is four plain quarter rests
     const noSticking = generateMusic({ ...baseSettings, bars: 1, sticking: false });
-    const firstBar = noSticking.split('\n').find((line) => line.startsWith('|'));
-    expect(firstBar).toBe('| z4 z4 z4 z4 |');
+    expect(barLines(noSticking)[0]).toBe('| z4 z4 z4 z4 |');
   });
 
   it('omits the count-in bar when countIn is off', () => {
     const abc = generateMusic({ ...baseSettings, bars: 2, countIn: false });
-    const barLines = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+    const bars = barLines(abc);
 
     // Just the two music bars, no leading count-in measure
-    expect(barLines).toHaveLength(2);
-    expect(barLines[0]).not.toMatch(/z4/);
-    expect(barLines[0]).toMatch(/[FcdeA]/);
+    expect(bars).toHaveLength(2);
+    expect(bars[0]).not.toMatch(/z4/);
+    expect(bars[0]).toMatch(/[FcdeA]/);
   });
 });
 
@@ -117,6 +139,11 @@ describe('generateFlashcard', () => {
     const abc = generateFlashcard({ ...baseSettings, mode: 'flashcard' });
 
     const annotations = abc.match(/"_[RL]"/g) ?? [];
-    expect(annotations).toEqual(['"_R"', '"_L"', '"_R"', '"_L"']);
+    annotations.forEach((annotation, i) => {
+      expect(annotation).toBe(i % 2 === 0 ? '"_R"' : '"_L"');
+    });
+    // One group holds at most four notes, and rests are never annotated
+    expect(annotations.length).toBeLessThanOrEqual(4);
+    expect(abc).not.toMatch(/"z/);
   });
 });
