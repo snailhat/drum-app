@@ -7,6 +7,21 @@ import { DRUMS } from './drums';
  */
 export const PATTERNS = ['xxxx', 'zxxx', 'xzxx', 'xxzx', 'xxxz'];
 
+/** Generate a flashcard that differs from the previous one (if provided). */
+export function nextFlashcard(settings: Settings, previous?: string): string {
+  let flashcard = generateFlashcard(settings);
+  // Prevent the same card twice in a row; retry a bounded number of times.
+  for (
+    let attempts = 0;
+    previous !== undefined && flashcard === previous && attempts < 20;
+    attempts++
+  ) {
+    flashcard = generateFlashcard(settings);
+  }
+  // If all retries collided (only one possible card), fall back to the generated one.
+  return flashcard;
+}
+
 function randomItem<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }

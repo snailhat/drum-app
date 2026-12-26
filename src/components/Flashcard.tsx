@@ -1,21 +1,22 @@
 import { Box, Button, Card, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
-import { generateFlashcard } from '../composables/generateMusic';
+import { nextFlashcard } from '../composables/generateMusic';
 import type { Settings } from '../types';
 
 interface FlashcardProps {
   settings: Settings;
+  playing: boolean;
 }
 
-export default function Flashcard({ settings }: FlashcardProps) {
+export default function Flashcard({ settings, playing }: FlashcardProps) {
   const outputRef = useRef<HTMLDivElement>(null);
 
   // The current card's ABC source; regenerating it re-renders the notation.
-  const [card, setCard] = useState(() => generateFlashcard(settings));
+  const [card, setCard] = useState(() => nextFlashcard(settings));
 
   useEffect(() => {
-    setCard(generateFlashcard(settings));
+    setCard((prev) => nextFlashcard(settings, prev));
   }, [settings]);
 
   useEffect(() => {
@@ -24,16 +25,18 @@ export default function Flashcard({ settings }: FlashcardProps) {
     drawMusic(el, card);
   }, [card]);
 
-  // Auto-advance: move to the next card after settings.cardSeconds seconds.
+  // Auto-advance: while playing, move to a new card every settings.cardSeconds seconds.
+  // `card` is a dependency so a manual "Next" also restarts the countdown.
   useEffect(() => {
+    if (!playing) return;
     const id = window.setTimeout(() => {
-      setCard(generateFlashcard(settings));
+      setCard(nextFlashcard(settings, card));
     }, settings.cardSeconds * 1000);
     return () => window.clearTimeout(id);
-  }, [settings.cardSeconds, settings]);
+  }, [playing, settings, card]);
 
   const handleNext = () => {
-    setCard(generateFlashcard(settings));
+    setCard((prev) => nextFlashcard(settings, prev));
   };
 
   return (

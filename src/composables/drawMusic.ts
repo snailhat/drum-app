@@ -1,16 +1,21 @@
+import type { TuneObjectArray } from 'abcjs';
 import { renderAbc } from 'abcjs';
 
 /** Colours for the R/L sticking annotations. Matches the app theme primaries. */
 const STICKING_COLORS: Record<'R' | 'L', string> = { R: '#00acc1', L: '#d81b60' };
 
-/** Render an ABC source string into a target element or selector. */
-export function drawMusic(target: HTMLElement | string, abc: string): void {
+/**
+ * Render an ABC source string into a target element or selector.
+ * Returns the rendered tune objects, needed for playback timing (abcjs TimingCallbacks).
+ */
+export function drawMusic(target: HTMLElement | string, abc: string): TuneObjectArray | null {
   const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
 
-  if (!el) return;
+  if (!el) return null;
   el.innerHTML = '';
-  renderAbc(el, abc, { responsive: 'resize' });
+  const visualObjs = renderAbc(el, abc, { responsive: 'resize' });
   colorStickingAnnotations(el);
+  return visualObjs;
 }
 
 /** Colour the "R"/"L" sticking annotations that abcjs renders above notes/rests. */
