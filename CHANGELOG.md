@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/treilly94/drum-app/compare/v1.5.3...v1.6.0) (2026-12-26)
+
+
+### Features
+
+* **sticking:** annotate played notes only, F for kick drum ([#64](https://github.com/treilly94/drum-app/issues/64)) ([2d2d422](https://github.com/treilly94/drum-app/commit/2d2d422a32cd05c6b724f6b1a46f58db3a855348))
+
 ## [1.5.3](https://github.com/treilly94/drum-app/compare/v1.5.2...v1.5.3) (2026-12-26)
 
 
