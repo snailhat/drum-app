@@ -136,7 +136,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           left: 0,
           width: 2,
           height: 0,
-          bgcolor: 'primary.main',
+          bgcolor: '#d32f2f',
           display: 'none',
           pointerEvents: 'none',
           zIndex: 1,
