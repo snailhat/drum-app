@@ -2,7 +2,11 @@ import type { TuneObjectArray } from 'abcjs';
 import { renderAbc } from 'abcjs';
 
 /** Colours for the R/L sticking annotations. Matches the app theme primaries. */
-const STICKING_COLORS: Record<'R' | 'L', string> = { R: '#00acc1', L: '#d81b60' };
+const STICKING_COLORS: Record<'R' | 'L' | 'F', string> = {
+  R: '#00acc1',
+  L: '#d81b60',
+  F: '#ffa000',
+};
 
 /**
  * Render an ABC source string into a target element or selector.
@@ -23,7 +27,7 @@ function colorStickingAnnotations(el: HTMLElement): void {
   const texts = el.querySelectorAll<SVGTextElement>('text');
   texts.forEach((text) => {
     const label = (text.textContent ?? '').trim();
-    if (label === 'R' || label === 'L') {
+    if (label === 'R' || label === 'L' || label === 'F') {
       text.style.fill = STICKING_COLORS[label];
       text.style.fontWeight = 'bold';
     }
