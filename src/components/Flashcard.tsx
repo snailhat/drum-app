@@ -60,11 +60,12 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           flex: 1,
           bgcolor: 'background.paper',
           borderRadius: 2,
-          p: 1,
+          p: 2, // consistent padding all around
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: 2,
         }}
       >
         <Box
@@ -73,12 +74,9 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
           sx={{
             width: '100%',
             flex: 1,
-            minHeight: '75vh',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: 'background.paper',
-            borderRadius: 1,
           }}
         />
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 1 }}>
