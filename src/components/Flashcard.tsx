@@ -99,7 +99,7 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
         }}
       >
         <Button
-          variant="contained"
+          variant="outlined"
           onClick={handleNext}
           size="large"
           fullWidth
