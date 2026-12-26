@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/treilly94/drum-app/compare/v1.5.0...v1.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* show sticking R/L annotations below the stave ([#56](https://github.com/treilly94/drum-app/issues/56)) ([8bf289e](https://github.com/treilly94/drum-app/commit/8bf289e8e9b291bdcb8c15111a05d0ecc91c748a))
+
 ## [1.5.0](https://github.com/treilly94/drum-app/compare/v1.4.0...v1.5.0) (2026-12-26)
 
 
