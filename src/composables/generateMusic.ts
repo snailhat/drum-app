@@ -70,11 +70,15 @@ function abcHeader(): string[] {
 
 /**
  * Generate a complete ABC source string for the given settings.
- * The count-in measure leads, then `bars` complete 4/4 bars follow (four groups each).
+ * When `countIn` is on, a count-in measure of rests leads, then `bars`
+ * complete 4/4 bars follow (four groups each).
  */
 export function generateMusic(settings: Settings): string {
-  const { bars, drumIds, sticking } = settings;
-  const barLines: string[] = [`| ${countInMeasure(sticking)} |`];
+  const { bars, drumIds, sticking, countIn } = settings;
+  const barLines: string[] = [];
+  if (countIn) {
+    barLines.push(`| ${countInMeasure(sticking)} |`);
+  }
 
   for (let i = 0; i < bars; i++) {
     const g1 = buildGroup(drumIds, sticking);

@@ -16,13 +16,15 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
   const outputRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const countInRef = useRef<HTMLDivElement>(null);
   const timingRef = useRef<TimingCallbacks | null>(null);
   const startedRef = useRef(false);
   const playingRef = useRef(playing);
   // False while the 1-4 count-in is running; the cursor only moves once it is done.
   const countInDoneRef = useRef(false);
   const [visualObj, setVisualObj] = useState<TuneObjectArray | null>(null);
+  // True once the count-in bar has played; the cursor stays hidden until then.
+  // When count-in is off there's nothing to wait for.
+  countInDoneRef.current = !settings.countIn;
 
   // Keep the latest onEnd without re-creating the timing callbacks.
   const onEndRef = useRef(onEnd);
@@ -48,7 +50,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
         onEndRef.current?.();
         return undefined;
       }
-      // Don't move the cursor while the count-in is still showing.
+      // Don't move the cursor while the count-in bar is still playing.
       if (!countInDoneRef.current) return undefined;
       const cursor = cursorRef.current;
       if (!cursor) return undefined;
@@ -64,38 +66,22 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
       return undefined;
     };
 
-    // Count-in: show beats 1..4 centered in the middle of the screen, then hide
-    // and let the cursor start moving.
-    const handleBeat = (beatNumber: number) => {
-      const countIn = countInRef.current;
-      if (!countIn) return;
-      const container = containerRef.current?.getBoundingClientRect();
-      if (!container) return;
-      if (beatNumber < COUNT_IN_BEATS) {
-        countIn.textContent = String(beatNumber + 1);
-        countIn.style.display = 'block';
-        countIn.style.left = `${container.width / 2}px`;
-        countIn.style.top = `${container.height / 2}px`;
-        countIn.style.transform = 'translate(-50%, -50%)';
-      } else {
-        countIn.style.display = 'none';
-        countInDoneRef.current = true;
-      }
-    };
-
     const tune = visualObj[0];
-    // Reset count-in state for a fresh tune (cursor only moves after count-in completes).
-    countInDoneRef.current = false;
+    // Reset count-in state for a fresh tune. When count-in is off there's no bar to
+    // wait for, so the cursor can move straight away.
+    countInDoneRef.current = !settings.countIn;
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
-      // The ABC now leads with a real count-in measure of rests (see generateMusic),
-      // so no injected silent measures are needed. abcjs still fires beatCallback for
-      // each of the count-in's four beats (to show the 1-4 numbers), while eventCallback
-      // fires for the rests — the cursor stays hidden until the count-in finishes.
+      // The ABC leads with an optional count-in measure of rests (see generateMusic);
+      // no injected silent measures are needed. abcjs fires beatCallback for each beat,
+      // including the count-in's four beats, so we can mark the count-in as done once
+      // they've passed. The cursor stays hidden until then.
       extraMeasuresAtBeginning: 0,
       eventCallback: handleEvent,
       beatCallback: (beatNumber, _totalBeats, _totalTime) => {
-        handleBeat(beatNumber);
+        if (beatNumber >= COUNT_IN_BEATS) {
+          countInDoneRef.current = true;
+        }
       },
     });
     timingRef.current = tc;
@@ -110,7 +96,7 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
       timingRef.current = null;
       tc.stop();
     };
-  }, [visualObj, settings.bpm]);
+  }, [visualObj, settings.bpm, settings.countIn]);
 
   // Drive playback from the play/pause state.
   useEffect(() => {
@@ -125,7 +111,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
         startedRef.current = false;
       }
       if (cursorRef.current) cursorRef.current.style.display = 'none';
-      if (countInRef.current) countInRef.current.style.display = 'none';
     }
   }, [playing]);
 
@@ -171,31 +156,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           display: 'none',
           pointerEvents: 'none',
           zIndex: 1,
-        }}
-      />
-      <Box
-        ref={countInRef}
-        aria-hidden
-        className="no-print"
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          display: 'none',
-          pointerEvents: 'none',
-          zIndex: 2,
-          fontSize: 128,
-          fontWeight: 'bold',
-          color: 'primary.main',
-          textAlign: 'center',
-          // Square-ish background with rounded corners so the digits stay
-          // readable over the staves and noteheads.
-          bgcolor: 'rgba(255, 255, 255, 0.9)',
-          backdropFilter: 'blur(4px)',
-          borderRadius: 12,
-          px: 8,
-          py: 4,
-          boxShadow: '0 6px 16px rgba(0, 0, 0, 0.3)',
         }}
       />
     </Box>

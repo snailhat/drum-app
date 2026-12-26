@@ -9,6 +9,7 @@ const baseSettings: Settings = {
   drumIds: ['snare'],
   sticking: true,
   cardSeconds: 3,
+  countIn: true,
 };
 
 describe('generateMusic', () => {
@@ -98,6 +99,16 @@ describe('generateMusic', () => {
     const noSticking = generateMusic({ ...baseSettings, bars: 1, sticking: false });
     const firstBar = noSticking.split('\n').find((line) => line.startsWith('|'));
     expect(firstBar).toBe('| z4 z4 z4 z4 |');
+  });
+
+  it('omits the count-in bar when countIn is off', () => {
+    const abc = generateMusic({ ...baseSettings, bars: 2, countIn: false });
+    const barLines = abc.split('\n').filter((line) => line.startsWith('|') && line.endsWith('|'));
+
+    // Just the two music bars, no leading count-in measure
+    expect(barLines).toHaveLength(2);
+    expect(barLines[0]).not.toMatch(/z4/);
+    expect(barLines[0]).toMatch(/[FcdeA]/);
   });
 });
 

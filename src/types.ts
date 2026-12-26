@@ -13,6 +13,7 @@ export interface Settings {
   drumIds: string[];
   sticking: boolean;
   cardSeconds: number;
+  countIn: boolean;
 }
 
 export interface DrumKit {
