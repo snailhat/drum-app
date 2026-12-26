@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/treilly94/drum-app/compare/v1.5.1...v1.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* hold cursor until centered count-in finishes ([#59](https://github.com/treilly94/drum-app/issues/59)) ([be267c1](https://github.com/treilly94/drum-app/commit/be267c12aa67458d378556424bdb4abbaa81558f))
+
 ## [1.5.1](https://github.com/treilly94/drum-app/compare/v1.5.0...v1.5.1) (2026-12-26)
 
 
