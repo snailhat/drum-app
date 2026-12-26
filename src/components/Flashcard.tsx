@@ -1,4 +1,4 @@
-import { Box, Button, Card, Typography } from '@mui/material';
+import { Box, Button, Card } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
 import { nextFlashcard } from '../composables/generateMusic';
@@ -79,9 +79,6 @@ export default function Flashcard({ settings, playing }: FlashcardProps) {
             justifyContent: 'center',
           }}
         />
-        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', mt: 1 }}>
-          One random 4-semiquaver group — tap “Next” for another
-        </Typography>
       </Card>
       {/* Pinned to the bottom so it's always reachable while the card scrolls.
            No background on the wrapper — only the contained button carries colour,
