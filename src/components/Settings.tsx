@@ -53,6 +53,14 @@ export default function Settings({ settings, onChange }: SettingsProps) {
               }}
             />
           </FormControl>
+
+          <FormControl component="fieldset">
+            <FormLabel component="legend">Count-in</FormLabel>
+            <Switch
+              checked={settings.countIn}
+              onChange={() => update({ countIn: !settings.countIn })}
+            />
+          </FormControl>
         </>
       ) : (
         <FormControl fullWidth>

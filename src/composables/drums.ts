@@ -20,4 +20,5 @@ export const DEFAULT_SETTINGS: Settings = {
   drumIds: DEFAULT_DRUM_IDS,
   sticking: true,
   cardSeconds: 3,
+  countIn: true,
 };
