@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/treilly94/drum-app/compare/v1.8.0...v1.9.0) (2026-12-27)
+
+
+### Features
+
+* **sheet-music:** smooth playback cursor across the score ([f0adfee](https://github.com/treilly94/drum-app/commit/f0adfee831701ff9e8bbee7c88b26e15f579259d))
+* **sheet-music:** smooth playback cursor across the score ([bdd6f0a](https://github.com/treilly94/drum-app/commit/bdd6f0aff38628721aa367482253647d99c1d2a3))
+
 ## [1.8.0](https://github.com/treilly94/drum-app/compare/v1.7.0...v1.8.0) (2026-12-26)
 
 
