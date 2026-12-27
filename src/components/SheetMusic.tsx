@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
-import type { NoteTimingEvent, TuneObjectArray } from 'abcjs';
+import type { NoteTimingEvent, TimingCallbacksPosition, TuneObject, TuneObjectArray } from 'abcjs';
 import { TimingCallbacks } from 'abcjs';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { drawMusic } from '../composables/drawMusic';
 import { generateMusic } from '../composables/generateMusic';
 import type { Settings } from '../types';
@@ -12,18 +12,155 @@ interface SheetMusicProps {
   onEnd?: () => void;
 }
 
+/** Colour of the playback cursor (playhead) line. */
+const CURSOR_STROKE = '#d32f2f';
+
+/**
+ * Timing callbacks per beat. With `L:1/16` each subdivision is a semiquaver,
+ * so the playhead moves at semiquaver resolution; abcjs already interpolates
+ * its position within each event gap.
+ */
+const BEAT_SUBDIVISIONS = 16;
+
+interface PositionSample {
+  t: number; // performance.now() timestamp of the sample
+  left: number;
+  top: number;
+  height: number;
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
 export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps) {
   const outputRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const cursorRef = useRef<HTMLDivElement>(null);
   const timingRef = useRef<TimingCallbacks | null>(null);
   const startedRef = useRef(false);
   const playingRef = useRef(playing);
   const [visualObj, setVisualObj] = useState<TuneObjectArray | null>(null);
 
+  // The SVG <line> playhead, drawn into abcjs's single rendered SVG.
+  const cursorRef = useRef<SVGLineElement | null>(null);
+  // Last two beat-callback samples, interpolated between frames.
+  const samplesRef = useRef<PositionSample[]>([]);
+  const frameRef = useRef<number | null>(null);
+  const loopRef = useRef(() => {});
+
   // Keep the latest onEnd without re-creating the timing callbacks.
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+
+  const cancelFrame = useCallback(() => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+  }, []);
+
+  const hideCursor = useCallback(() => {
+    if (cursorRef.current) cursorRef.current.style.display = 'none';
+  }, []);
+
+  const drawPosition = useCallback((sample: PositionSample) => {
+    const line = cursorRef.current;
+    if (!line) return;
+    line.setAttribute('x1', String(sample.left));
+    line.setAttribute('x2', String(sample.left));
+    line.setAttribute('y1', String(sample.top));
+    line.setAttribute('y2', String(sample.top + sample.height));
+    line.style.display = 'block';
+  }, []);
+
+  // Move the playhead smoothly between (and briefly beyond) the discrete
+  // samples abcjs supplies on each beat subdivision.
+  loopRef.current = () => {
+    const samples = samplesRef.current;
+    const now = performance.now();
+    const p1 = samples[samples.length - 1];
+    const p0 = samples[samples.length - 2];
+    if (!p1) {
+      frameRef.current = requestAnimationFrame(() => loopRef.current());
+      return;
+    }
+    let alpha = p0 ? (now - p0.t) / (p1.t - p0.t) : 0;
+    if (!Number.isFinite(alpha) || alpha < 0) alpha = 0;
+    drawPosition({
+      t: now,
+      left: p0 ? lerp(p0.left, p1.left, alpha) : p1.left,
+      top: p0 ? lerp(p0.top, p1.top, alpha) : p1.top,
+      height: p0 ? lerp(p0.height, p1.height, alpha) : p1.height,
+    });
+    frameRef.current = requestAnimationFrame(() => loopRef.current());
+  };
+
+  const startFrame = useCallback(() => {
+    cancelFrame();
+    samplesRef.current = [];
+    frameRef.current = requestAnimationFrame(() => loopRef.current());
+  }, [cancelFrame]);
+
+  const handleEvent = useCallback(
+    (ev: NoteTimingEvent | null) => {
+      if (ev === null) {
+        // End of the tune.
+        startedRef.current = false;
+        cancelFrame();
+        hideCursor();
+        onEndRef.current?.();
+        return undefined;
+      }
+      return undefined;
+    },
+    [cancelFrame, hideCursor]
+  );
+
+  const handleBeat = useCallback(
+    (
+      _beatNumber: number,
+      _totalBeats: number,
+      _totalTime: number,
+      position: TimingCallbacksPosition
+    ) => {
+      if (position.left == null) {
+        // Before the first positioned event — nothing to point at yet.
+        hideCursor();
+        return;
+      }
+      const sample: PositionSample = {
+        t: performance.now(),
+        left: position.left,
+        top: position.top,
+        height: position.height,
+      };
+      const samples = samplesRef.current;
+      samples.push(sample);
+      if (samples.length > 2) samples.shift();
+      drawPosition(sample);
+    },
+    [hideCursor, drawPosition]
+  );
+
+  /** Append a single SVG <line> playhead into abcjs's rendered SVG. */
+  const setupCursor = useCallback((tune: TuneObject) => {
+    if (cursorRef.current) cursorRef.current.remove();
+
+    // With `responsive: 'resize'` abcjs renders one SVG containing every staff
+    // line, stacked vertically. `tune.engraver.svgs[0]` is that SVG.
+    const svg = (tune.engraver as { svgs?: SVGElement[] } | undefined)?.svgs?.[0];
+    if (!svg) return;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('class', 'playback-cursor no-print');
+    line.setAttribute('stroke', CURSOR_STROKE);
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('pointer-events', 'none');
+    line.setAttribute('aria-hidden', 'true');
+    line.style.display = 'none';
+    svg.appendChild(line);
+    cursorRef.current = line;
+  }, []);
 
   // Draw the music whenever settings change.
   useEffect(() => {
@@ -31,42 +168,23 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
     if (!el) return;
     const rendered = drawMusic(el, generateMusic(settings));
     setVisualObj(rendered);
-  }, [settings]);
+    const tune = rendered?.[0];
+    if (tune) setupCursor(tune);
+  }, [settings, setupCursor]);
 
   // Create the playback controller for the rendered tune.
   useEffect(() => {
     if (!visualObj) return;
 
-    // Move the cursor to the current note's position.
-    const handleEvent = (ev: NoteTimingEvent | null) => {
-      if (!ev) {
-        // End of the tune.
-        startedRef.current = false;
-        onEndRef.current?.();
-        return undefined;
-      }
-      const cursor = cursorRef.current;
-      if (!cursor) return undefined;
-      const noteEl = ev.elements?.[0]?.[0];
-      if (!noteEl || typeof noteEl.getBoundingClientRect !== 'function') return undefined;
-      const rect = noteEl.getBoundingClientRect();
-      const container = containerRef.current?.getBoundingClientRect();
-      if (!container) return undefined;
-      cursor.style.display = 'block';
-      cursor.style.left = `${rect.left - container.left}px`;
-      cursor.style.top = `${rect.top - container.top}px`;
-      cursor.style.height = `${Math.max(rect.height, 8)}px`;
-      return undefined;
-    };
-
     const tune = visualObj[0];
     const tc = new TimingCallbacks(tune, {
       qpm: settings.bpm,
-      // The ABC leads with an optional count-in measure of rests (see generateMusic);
-      // no injected silent measures are needed. abcjs fires an event for each rest,
-      // so the cursor moves through the count-in bar just like the rest of the tune.
+      // The ABC leads with a count-in measure of rests (see generateMusic);
+      // abcjs fires an event for each rest, so the cursor moves through it too.
       extraMeasuresAtBeginning: 0,
+      beatSubdivisions: BEAT_SUBDIVISIONS,
       eventCallback: handleEvent,
+      beatCallback: handleBeat,
     });
     timingRef.current = tc;
 
@@ -74,33 +192,37 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
     if (playingRef.current) {
       tc.start();
       startedRef.current = true;
+      startFrame();
     }
 
     return () => {
       timingRef.current = null;
+      cancelFrame();
       tc.stop();
     };
-  }, [visualObj, settings.bpm]);
+  }, [visualObj, settings.bpm, handleEvent, handleBeat, startFrame, cancelFrame]);
 
   // Drive playback from the play/pause state.
   useEffect(() => {
     playingRef.current = playing;
     const tc = timingRef.current;
+
     if (playing) {
       tc?.start();
       startedRef.current = true;
+      startFrame();
     } else {
       if (startedRef.current) {
         tc?.pause();
         startedRef.current = false;
       }
-      if (cursorRef.current) cursorRef.current.style.display = 'none';
+      cancelFrame();
+      hideCursor();
     }
-  }, [playing]);
+  }, [playing, startFrame, cancelFrame, hideCursor]);
 
   return (
     <Box
-      ref={containerRef}
       sx={{
         position: 'relative',
         width: '100%',
@@ -124,22 +246,6 @@ export default function SheetMusic({ settings, playing, onEnd }: SheetMusicProps
           height: '100%',
           minHeight: 0,
           overflowX: 'auto',
-        }}
-      />
-      <Box
-        ref={cursorRef}
-        aria-hidden
-        className="no-print"
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: 2,
-          height: 0,
-          bgcolor: '#d32f2f',
-          display: 'none',
-          pointerEvents: 'none',
-          zIndex: 1,
         }}
       />
     </Box>
