@@ -10,12 +10,12 @@ export default function About() {
       </Typography>
       <Typography variant="body2">
         <Link
-          href="https://github.com/treilly94/drum-app"
+          href="https://github.com/snailhat/drum-app"
           target="_blank"
           rel="noreferrer"
           variant="body2"
         >
-          GitHub
+          GitHub repo
         </Link>
       </Typography>
       <Typography variant="body2">License: GPL-3.0</Typography>
